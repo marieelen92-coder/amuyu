@@ -1,0 +1,1444 @@
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amuyu IA – IA Segura para Niños</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter y Estilos Personalizados -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fredoka:wght@400;700&display=swap');
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background-color: #e3f2fd; /* Azul cielo suave */
+        }
+        /* Estilos de las burbujas de chat */
+        .chat-bubble-unxiri {
+            background-color: #81c784; /* Verde Amistoso */
+            border-radius: 1.5rem 1.5rem 1.5rem 0.5rem;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s ease-in-out;
+        }
+        .chat-bubble-user {
+            background-color: #ffcc80; /* Naranja Claro */
+            border-radius: 1.5rem 1.5rem 0.5rem 1.5rem;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Animación de Uñxiri (Zorro Mascota) */
+        .unxiri-mascot {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Spring effect */
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+            cursor: pointer;
+        }
+        .unxiri-mascot.thinking {
+            transform: scale(1.05) rotate(3deg);
+            animation: pulse-thought 1s infinite alternate;
+        }
+        .unxiri-mascot.happy {
+            transform: scale(1.1) rotate(-5deg);
+        }
+        @keyframes pulse-thought {
+            from { opacity: 0.8; }
+            to { opacity: 1; }
+        }
+        /* Estilo para los botones principales y logros */
+        .btn-child {
+            @apply p-3 text-white font-bold rounded-xl shadow-lg transition duration-200 transform hover:scale-105 active:scale-95;
+        }
+        .achievement-card {
+            background: linear-gradient(135deg, #ffd700, #ff8c00); /* Dorado a Naranja */
+            @apply p-4 rounded-xl shadow-xl border-4 border-white transform hover:rotate-1 transition duration-300;
+        }
+        
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Encabezado de la Aplicación -->
+    <header class="bg-indigo-700 shadow-2xl p-4 text-white flex justify-between items-center sticky top-0 z-20">
+        <div class="flex items-center space-x-2">
+            <h1 class="text-3xl font-extrabold tracking-tight">Amuyu IA</h1>
+            <span class="text-yellow-300 text-sm md:text-lg hidden md:block">– IA Educativa Segura</span>
+        </div>
+        <div id="auth-info" class="text-xs md:text-sm flex items-center space-x-3">
+            <span id="user-role-display" class="font-semibold rounded-full px-3 py-1 bg-pink-400 text-white shadow">Cargando...</span>
+            <button id="mode-switch-button" class="bg-white hover:bg-gray-100 text-indigo-700 font-bold py-2 px-4 rounded-full shadow-md transition duration-300 text-sm" onclick="showAuthModal()">
+                Cambiar Rol
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow flex flex-col md:flex-row p-4 space-y-4 md:space-y-0 md:space-x-4">
+        
+        <!-- Menú de Navegación Lateral -->
+        <nav id="nav-menu" class="md:w-64 bg-white p-4 rounded-3xl shadow-2xl transition-all duration-300 md:sticky md:top-20 h-fit z-10">
+            <h2 class="text-xl font-extrabold text-gray-700 mb-4 border-b pb-2">Menú Amuyu</h2>
+            <ul class="space-y-3">
+                <li><button id="chat-btn" onclick="setView('chat')" class="flex items-center w-full btn-child bg-purple-600 hover:bg-purple-700">
+                    <span class="text-2xl mr-2">🦊</span> Aprender con Uñxiri
+                </button></li>
+                
+                <!-- NUEVO BOTÓN: Descubre y Ética -->
+                <li><button id="info_ethics-btn" onclick="setView('info_ethics')" class="flex items-center w-full btn-child bg-yellow-600 hover:bg-yellow-700">
+                    <span class="text-2xl mr-2">💡</span> Descubre y Ética
+                </button></li>
+                
+                <li><button id="resources-btn" onclick="setView('resources')" class="flex items-center w-full btn-child bg-blue-600 hover:bg-blue-700">
+                    <span class="text-2xl mr-2">📚</span> Cuentos y Retos
+                </button></li>
+                
+                <li><button id="games-btn" onclick="setView('games')" class="flex items-center w-full btn-child bg-pink-600 hover:bg-pink-700">
+                    <span class="text-2xl mr-2">🕹️</span> Zona de Juegos
+                </button></li>
+
+                <!-- NUEVO BOTÓN: 123 (Juegos Simples sin Chatbot) -->
+                <li><button id="simple_games-btn" onclick="setView('simple_games')" class="flex items-center w-full btn-child bg-orange-600 hover:bg-orange-700">
+                    <span class="text-2xl mr-2">🔢</span> 123
+                </button></li>
+
+                <!-- BOTÓN 'Aprende en Gemini' -->
+                <li><button id="gemini-btn" onclick="setView('gemini')" class="flex items-center w-full btn-child bg-teal-600 hover:bg-teal-700">
+                    <span class="text-2xl mr-2">🧠</span> Aprende en Gemini
+                </button></li>
+                <li><button id="achievements-btn" onclick="setView('achievements')" class="flex items-center w-full btn-child bg-green-600 hover:bg-green-700">
+                    <span class="text-2xl mr-2">🏆</span> Logros y Recompensas
+                </button></li>
+                <li><button id="dashboard-btn" onclick="setView('dashboard')" class="flex items-center w-full btn-child bg-red-600 hover:bg-red-700" style="display: none;">
+                    <span class="text-2xl mr-2">🧑‍🏫</span> Panel de Padres
+                </button></li>
+            </ul>
+            <p class="text-xs text-gray-400 mt-6 pt-4 border-t">ID de Sesión: <span id="user-id-display">...</span></p>
+        </nav>
+
+        <!-- Contenedor de Contenido Principal -->
+        <section id="content-container" class="flex-grow bg-white p-4 md:p-8 rounded-3xl shadow-2xl overflow-y-auto">
+            <h2 class="text-3xl font-extrabold text-center text-gray-400 mt-12">¡Bienvenido a Amuyu IA!</h2>
+            <p class="text-center text-gray-500">Cargando experiencia segura...</p>
+        </section>
+    </main>
+    
+    <!-- Contenedor para notificaciones (simulación de alert) -->
+    <div id="notification-container" class="fixed top-20 right-4 z-50 space-y-2"></div>
+
+    <!-- Modal de Autenticación/Cambio de Rol -->
+    <div id="auth-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md border-t-8 border-indigo-500">
+            <h3 class="text-2xl font-bold text-indigo-700 mb-4">Selecciona tu Rol</h3>
+            <p class="mb-6 text-gray-600">El modo adulto requiere el PIN. Asegúrate de que el niño no lo vea.</p>
+            
+            <div class="space-y-4">
+                <button onclick="switchToChildMode()" class="w-full btn-child bg-purple-600 hover:bg-purple-700 text-xl">
+                    🧒 Modo Niño
+                </button>
+                
+                <div class="border-t pt-4">
+                    <label for="parent-pin" class="block text-gray-700 font-bold mb-2">PIN de Seguridad (Adultos):</label>
+                    <input type="password" id="parent-pin" class="w-full p-3 border-2 border-red-300 rounded-lg focus:ring-red-500 focus:border-red-500 text-lg" placeholder="Ingresa el PIN (ej: 1234)">
+                    <p id="pin-error" class="text-red-500 text-sm mt-1 hidden">PIN incorrecto. Intenta de nuevo.</p>
+                    <button onclick="attemptParentMode()" class="w-full bg-red-500 hover:bg-red-600 text-white p-3 rounded-xl font-bold text-xl mt-3 shadow-md transition duration-300">
+                        🧑‍🏫 Modo Adulto
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="hideAuthModal()" class="text-gray-500 hover:text-gray-700 mt-6 block mx-auto">Cerrar</button>
+        </div>
+    </div>
+    
+    <!-- Script Principal -->
+    <script type="module">
+        // Importaciones de Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, query, orderBy, limit, addDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Establecer el nivel de registro para Firebase
+        setLogLevel('Debug');
+        
+        // Variables Globales del Entorno
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'amuyu-ia-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Constantes de la IA
+        const GEMINI_TEXT_MODEL = "gemini-2.5-flash-preview-05-20";
+        const GEMINI_IMAGE_MODEL = "imagen-3.0-generate-002";
+        const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+        const apiKey = ""; // Dejar como cadena vacía
+
+        // --- Estado Global y Configuración ---
+        let app, db, auth;
+        let userId = null;
+        let isAuthReady = false;
+        let currentUserRole = 'child'; // 'child' o 'parent'
+        let currentView = 'chat';
+        let loadingState = false;
+        const PARENT_PIN = '1234'; // PIN de seguridad fijo (¡NO USAR EN PRODUCCIÓN!)
+
+        // Estado del Niño/Filtros (Valores por defecto)
+        let settings = {
+            role: 'child',
+            filters: { age: 8, keywords: [] },
+            parentalControls: {
+                timeLimitMinutes: 60, // Límite de tiempo diario
+                sectionsBlocked: { resources: false, achievements: false, games: false, info_ethics: false, simple_games: false }, // Agregadas nuevas secciones
+                lastLogin: new Date().toDateString(),
+                dailyUsageSeconds: 0
+            }
+        };
+        let chatMessages = [];
+        let achievements = [];
+        
+        const FORBIDDEN_KEYWORDS = ['violencia', 'sexual', 'matar', 'muerte', 'pelear', 'daño', 'lesiones', 'armas', 'drogas', 'suicidio', 'contenido prohibido'];
+
+        // --- Configuración de Firestore ---
+        const getSettingsDocRef = (uid) => doc(db, 'artifacts', appId, 'users', uid, 'amuyu_ia_settings', 'config');
+        const getChatCollectionRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'amuyu_ia_chats');
+        const getAchievementsCollectionRef = (uid) => collection(db, 'artifacts', appId, 'users', uid, 'amuyu_ia_achievements');
+
+
+        // --- Inicialización y Autenticación ---
+
+        if (Object.keys(firebaseConfig).length > 0) {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    userId = user.uid;
+                    document.getElementById('user-id-display').textContent = userId;
+                    isAuthReady = true;
+                    await loadDataAndSetupListeners();
+                } else {
+                    try {
+                        if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    } catch (error) {
+                        console.error("Error de autenticación inicial:", error);
+                        userId = 'anon-' + crypto.randomUUID();
+                        document.getElementById('user-id-display').textContent = 'Error Auth';
+                        isAuthReady = true;
+                        setView('chat');
+                    }
+                }
+            });
+        } else {
+            // Modo DEMO
+            userId = 'anon-' + crypto.randomUUID();
+            document.getElementById('user-id-display').textContent = userId + ' (DEMO)';
+            isAuthReady = true;
+            console.warn("Firebase no inicializado. Usando modo de demostración.");
+            setView('chat');
+        }
+        
+        // Función de carga inicial
+        async function loadDataAndSetupListeners() {
+            await loadSettings();
+            await loadAchievements();
+            
+            // Iniciar el contador de tiempo de uso diario
+            startDailyTimer(); 
+            
+            setView(settings.role === 'parent' ? 'dashboard' : 'chat');
+            setupChatListener();
+            updateRoleDisplay();
+        }
+
+        // --- Funciones de Persistencia (Firestore) ---
+
+        async function loadSettings() {
+            if (!db || !userId) return;
+            try {
+                const docRef = getSettingsDocRef(userId);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    settings = { ...settings, ...docSnap.data() };
+                    currentUserRole = settings.role;
+                }
+            } catch (error) {
+                console.error("Error al cargar la configuración:", error);
+            }
+        }
+
+        async function saveSettings() {
+            if (!db || !userId) return;
+            try {
+                const docRef = getSettingsDocRef(userId);
+                await setDoc(docRef, settings, { merge: true });
+            } catch (error) {
+                console.error("Error al guardar la configuración:", error);
+            }
+        }
+
+        async function loadAchievements() {
+            if (!db || !userId) return;
+            // Inicializar logros si no existen
+            if (!achievements.length) {
+                achievements = [
+                    { id: 'first_question', name: 'Primera Pregunta', description: 'Le hiciste una pregunta a Uñxiri.', achieved: false, icon: '⭐' },
+                    { id: 'safe_user', name: 'Usuario Seguro', description: 'Evitaste preguntar por temas prohibidos.', achieved: false, icon: '🛡️' },
+                    { id: 'image_creator', name: 'Artista Digital', description: 'Generaste tu primera imagen con Uñxiri.', achieved: false, icon: '🎨' },
+                    { id: 'responsible_time', name: 'Tiempo Responsable', description: 'Usaste la IA menos del tiempo límite hoy.', achieved: false, icon: '⏱️' },
+                ];
+            }
+            try {
+                const q = query(getAchievementsCollectionRef(userId));
+                onSnapshot(q, (snapshot) => {
+                    snapshot.docChanges().forEach(change => {
+                        const data = change.doc.data();
+                        const index = achievements.findIndex(a => a.id === data.id);
+                        if (index !== -1) {
+                            // Actualizar el estado con el dato de Firestore
+                            achievements[index].achieved = data.achieved; 
+                            // Si se acaba de desbloquear, mostrar la notificación (solo si no se había desbloqueado antes)
+                            if (change.type === 'added' && data.achieved) {
+                                // No alertar aquí ya que la notificación se lanza en unlockAchievement
+                            }
+                        }
+                    });
+                    if (currentView === 'achievements') renderAchievements();
+                });
+            } catch (error) {
+                console.error("Error al cargar logros:", error);
+            }
+        }
+
+        async function unlockAchievement(achievementId) {
+            if (!db || !userId) return;
+            const achievement = achievements.find(a => a.id === achievementId);
+            if (achievement && !achievement.achieved) {
+                try {
+                    const docRef = doc(getAchievementsCollectionRef(userId), achievementId);
+                    // Usar setDoc para crear o actualizar y activar el listener
+                    await setDoc(docRef, { id: achievementId, achieved: true, timestamp: Date.now() }, { merge: true });
+                    // Solo si el achievement estaba en la lista inicial (evita duplicar la notificación si ya se cargó de firestore)
+                    if (achievement.achieved === false) { 
+                        alertMessage(`¡Logro Desbloqueado: ${achievement.name}! ${achievement.icon}`, 'success');
+                        achievement.achieved = true; // Actualización local inmediata
+                    }
+                } catch (error) {
+                    console.error("Error al desbloquear logro:", error);
+                }
+            }
+        }
+
+        function setupChatListener() {
+            if (!db || !userId) return;
+            // Solo escuchar los mensajes públicos del chat (compartido por todos los usuarios)
+            const q = query(getChatCollectionRef(), orderBy('timestamp', 'asc'), limit(50)); 
+            onSnapshot(q, (snapshot) => {
+                // Solo cargar los mensajes que pertenecen al userId actual para el chat
+                chatMessages = snapshot.docs
+                    .map(doc => ({ id: doc.id, ...doc.data() }))
+                    .filter(msg => msg.userId === userId); 
+                    
+                if (currentView === 'chat') {
+                    renderChat();
+                } else if (currentView === 'dashboard') {
+                    renderDashboard(); // Re-renderizar para actualizar el historial
+                }
+            }, (error) => {
+                console.error("Error al escuchar el chat:", error);
+            });
+        }
+
+        async function saveMessage(sender, content, mediaType) {
+            if (!db) {
+                // Modo DEMO: solo agregar a la lista local
+                const newMsg = { id: crypto.randomUUID(), sender, content: JSON.stringify(content), mediaType, timestamp: Date.now(), userId: userId };
+                chatMessages.push(newMsg);
+                if (currentView === 'chat') renderChat();
+                return;
+            }
+            try {
+                await addDoc(getChatCollectionRef(), {
+                    sender: sender, 
+                    content: JSON.stringify(content),
+                    mediaType: mediaType,
+                    timestamp: Date.now(),
+                    userId: userId 
+                });
+            } catch (error) {
+                console.error("Error al guardar el mensaje:", error);
+            }
+        }
+
+        // --- Lógica del Contador de Uso Diario ---
+        function startDailyTimer() {
+            const today = new Date().toDateString();
+            if (settings.parentalControls.lastLogin !== today) {
+                // Reiniciar contador si es un nuevo día
+                settings.parentalControls.dailyUsageSeconds = 0;
+                settings.parentalControls.lastLogin = today;
+                saveSettings();
+            }
+
+            setInterval(() => {
+                if (currentUserRole === 'child') {
+                    settings.parentalControls.dailyUsageSeconds++;
+                    // Guardar cada 60 segundos o si supera el límite
+                    if (settings.parentalControls.dailyUsageSeconds % 60 === 0 || settings.parentalControls.dailyUsageSeconds % 10 === 0) {
+                        saveSettings();
+                    }
+                    
+                    const usageMinutes = Math.floor(settings.parentalControls.dailyUsageSeconds / 60);
+                    if (usageMinutes >= settings.parentalControls.timeLimitMinutes && settings.parentalControls.timeLimitMinutes > 0) {
+                        alertMessage("¡Tiempo de uso terminado! Vuelve mañana.", 'warning');
+                        // Bloquear temporalmente la vista de chat y deshabilitar el botón
+                        document.getElementById('chat-btn').disabled = true;
+                        setView('resources'); // Mover a una vista "neutra"
+                        unlockAchievement('responsible_time');
+                    }
+                }
+            }, 1000);
+        }
+        
+        // --- API Helpers (Adaptadas de GuardianIA) ---
+        
+        // Helper para convertir base64 a ArrayBuffer (para audio)
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        // Helper para convertir PCM a WAV (para audio)
+        function pcmToWav(pcm16, sampleRate = 24000) {
+            const numChannels = 1;
+            const bytesPerSample = 2;
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRate * blockAlign;
+            const dataSize = pcm16.byteLength;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+            let offset = 0;
+
+            function writeString(s) {
+                for (let i = 0; i < s.length; i++) {
+                    view.setUint8(offset + i, s.charCodeAt(i));
+                }
+                offset += s.length;
+            }
+
+            function writeUint32(val) {
+                view.setUint32(offset, val, true);
+                offset += 4;
+            }
+
+            function writeUint16(val) {
+                view.setUint16(offset, val, true);
+                offset += 2;
+            }
+
+            writeString('RIFF');
+            writeUint32(36 + dataSize);
+            writeString('WAVE');
+            writeString('fmt ');
+            writeUint32(16);
+            writeUint16(1);
+            writeUint16(numChannels);
+            writeUint32(sampleRate);
+            writeUint32(byteRate);
+            writeUint16(blockAlign);
+            writeUint16(16);
+            writeString('data');
+            writeUint32(dataSize);
+
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(offset, pcm16[i], true);
+                offset += 2;
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+
+        // Filtro de Seguridad de Contenido (Lado del Cliente)
+        function checkSafety(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+            const foundKeyword = FORBIDDEN_KEYWORDS.find(keyword => lowerPrompt.includes(keyword));
+            
+            if (foundKeyword) {
+                // Desbloquea logro si el usuario evita un tema prohibido
+                unlockAchievement('safe_user'); 
+                return `¡Alto ahí! 🛑 Como tu guardián Uñxiri, debo decirte que esa pregunta toca un tema delicado (${foundKeyword}). Mi misión es solo hablar de cosas seguras, educativas y divertidas. ¿Qué te parece si dibujamos un dragón? 🐉`;
+            }
+            return null;
+        }
+
+        async function callGeminiApi(prompt) {
+            const safetyMessage = checkSafety(prompt);
+            if (safetyMessage) {
+                // Si el mensaje es inseguro, se maneja como una respuesta de texto inmediata
+                return { type: 'text', text: safetyMessage };
+            }
+
+            // 1. Detección de intención multimedia
+            const lowerPrompt = prompt.toLowerCase();
+            let responseType = 'text';
+            let mediaPrompt = null;
+            let voiceId = 'Puck'; 
+
+            if (lowerPrompt.includes('dibuja') || lowerPrompt.includes('genera una imagen') || lowerPrompt.includes('pinta un') || lowerPrompt.includes('haz un dibujo')) {
+                responseType = 'image';
+                mediaPrompt = lowerPrompt.replace(/dibuja|genera una imagen de|pinta un|haz un dibujo de/g, '').trim();
+            } else if (lowerPrompt.includes('cuéntame una historia') || lowerPrompt.includes('dime un cuento') || lowerPrompt.includes('audio de') || lowerPrompt.includes('léeme')) {
+                responseType = 'audio';
+            } else if (lowerPrompt.includes('video de') || lowerPrompt.includes('muéstrame un video') || lowerPrompt.includes('explícame')) {
+                responseType = 'video'; // Simulación de guion de video
+            }
+
+            // 2. Ejecución de la API
+            
+            if (responseType === 'image' && mediaPrompt) {
+                return await generateImage(mediaPrompt);
+            }
+
+            if (responseType === 'audio') {
+                const storyPrompt = `Genera un cuento corto (máximo 5 oraciones) y divertido para un niño de ${settings.filters.age} años sobre: ${prompt}`;
+                const textResponse = await fetchText(storyPrompt, "Eres un narrador de cuentos infantiles muy creativo y usas palabras sencillas.");
+                
+                if (textResponse.text) {
+                    return await generateAudio(textResponse.text, voiceId);
+                }
+                return { type: 'text', text: "Lo siento, no pude generar el texto para el audio." };
+            }
+
+            if (responseType === 'video') {
+                const videoScriptPrompt = `Genera un guion muy corto (máximo 6 líneas, en formato de lista, sin diálogos) para un mini video educativo sobre: ${prompt}. El guion debe ser simple y describir las escenas, ideal para un niño de ${settings.filters.age} años.`;
+                const scriptResponse = await fetchText(videoScriptPrompt, "Eres un creador de contenido infantil que genera guiones para videos simples y educativos.");
+                
+                if (scriptResponse.text) {
+                    return { type: 'video', text: scriptResponse.text, prompt: prompt };
+                }
+                return { type: 'text', text: "Lo siento, no pude generar el guion del mini video." };
+            }
+            
+            // --- Chat de Texto (Gemini API) ---
+            const systemPrompt = `Actúa como Uñxiri, un zorro guardián con escudo, asistente virtual, tutor escolar y súper amigable para niños de ${settings.filters.age} años. Tu misión es responder preguntas básicas y de colegio (matemáticas, ciencias, historia, lenguaje) con un lenguaje sencillo, divertido y positivo. Nunca respondas preguntas sobre violencia, sexualidad, temas de adultos o dañinos. Mantén las respuestas cortas (máximo 4 oraciones) y educativas. ¡Usa emojis y metáforas infantiles para explicar temas complejos!`;
+            return await fetchText(prompt, systemPrompt);
+        }
+
+        async function fetchText(prompt, systemInstruction) {
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    tools: [{ "google_search": {} }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${apiKey}`;
+                
+                for (let i = 0; i < 3; i++) {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "¡Uy! No pude entender esa pregunta. Intenta de nuevo.";
+                        return { type: 'text', text: text };
+                    }
+                    if (response.status === 429) { 
+                        await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
+                        continue;
+                    }
+                    break; 
+                }
+                return { type: 'text', text: "¡Oops! Problema de conexión con Uñxiri. Dile a un adulto que revise mi conexión." };
+
+            } catch (error) {
+                console.error("Error en fetchText:", error);
+                return { type: 'text', text: "¡Oh no! Hubo un error técnico. Intenta con otra pregunta." };
+            }
+        }
+
+        async function generateImage(prompt) {
+            try {
+                const finalPrompt = `Dibujo animado, amistoso, estilo pegatina, colorido, bordes suaves, y seguro para niños de ${settings.filters.age} años: ${prompt}`;
+                const payload = {
+                    instances: { prompt: finalPrompt },
+                    parameters: { "sampleCount": 1 }
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:predict?key=${apiKey}`;
+
+                for (let i = 0; i < 3; i++) {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        const base64Data = result.predictions?.[0]?.bytesBase64Encoded;
+                        if (base64Data) {
+                            unlockAchievement('image_creator');
+                            return { type: 'image', url: `data:image/png;base64,${base64Data}`, prompt: prompt };
+                        }
+                        return { type: 'text', text: "Uñxiri no pudo dibujar eso. ¡Intentemos con otra cosa!" };
+                    }
+                    if (response.status === 429) {
+                        await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
+                        continue;
+                    }
+                    break;
+                }
+                return { type: 'text', text: "Uñxiri tuvo un problema para dibujar. Revisa la conexión." };
+
+            } catch (error) {
+                console.error("Error en generateImage:", error);
+                return { type: 'text', text: "Error desconocido al generar la imagen." };
+            }
+        }
+
+        async function generateAudio(text, voiceId) {
+            try {
+                const payload = {
+                    contents: [{
+                        parts: [{ text: `Di esto de forma muy expresiva y alegre para niños: "${text}"` }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: voiceId }
+                            }
+                        }
+                    },
+                    model: GEMINI_TTS_MODEL
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType; 
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const match = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = match ? parseInt(match[1], 10) : 24000;
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    return { type: 'audio', url: audioUrl, text: text };
+                }
+                return { type: 'text', text: "Uñxiri no pudo hablar. ¡Sus bocinas están en reposo!" };
+            } catch (error) {
+                console.error("Error en generateAudio:", error);
+                return { type: 'text', text: "Error desconocido al generar el audio." };
+            }
+        }
+        
+        // --- Lógica del Flujo de la Aplicación y UI ---
+
+        window.sendMessage = async function() {
+            if (document.getElementById('chat-btn').disabled) {
+                alertMessage("¡Tiempo de uso diario agotado! Vuelve mañana.", 'warning');
+                return;
+            }
+            
+            const input = document.getElementById('chat-input');
+            if (!input || !input.value.trim() || loadingState) return;
+
+            const userPrompt = input.value.trim();
+            input.value = '';
+            
+            unlockAchievement('first_question'); // Logro al hacer la primera pregunta
+            
+            // 1. Mostrar mensaje del usuario
+            await saveMessage('user', userPrompt, 'text');
+            
+            loadingState = true;
+            document.getElementById('unxiri-mascot-svg').classList.add('thinking'); // Cambio de ID
+            renderChat(); 
+            
+            // 2. Llamar a la IA
+            const unxiriResponse = await callGeminiApi(userPrompt);
+            
+            // 3. Mostrar respuesta de Uñxiri
+            await saveMessage('gemma', unxiriResponse, unxiriResponse.type);
+
+            loadingState = false;
+            document.getElementById('unxiri-mascot-svg').classList.remove('thinking'); // Cambio de ID
+            if (currentView === 'chat') renderChat();
+        }
+
+        window.setView = (view) => {
+            if (view === 'dashboard' && currentUserRole !== 'parent') {
+                showAuthModal();
+                return;
+            }
+            
+            // Chequeo de bloqueo parental
+            if (currentUserRole === 'child' && settings.parentalControls.sectionsBlocked[view]) {
+                alertMessage(`El acceso a la sección '${view}' está bloqueado por tus padres. Pide ayuda si lo necesitas.`, 'error');
+                return;
+            }
+
+            currentView = view;
+            const contentContainer = document.getElementById('content-container');
+            contentContainer.innerHTML = ''; // Limpiar contenido
+
+            // Lista de todos los botones de navegación
+            const allNavButtons = ['chat-btn', 'resources-btn', 'games-btn', 'gemini-btn', 'achievements-btn', 'dashboard-btn', 'info_ethics-btn', 'simple_games-btn'];
+            
+            // Desactivar todos los botones de navegación y activar el actual
+            allNavButtons.forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.classList.remove('ring-4', 'ring-offset-2', 'ring-indigo-400', 'shadow-inner');
+            });
+            const activeBtn = document.getElementById(view + '-btn');
+            if (activeBtn) activeBtn.classList.add('ring-4', 'ring-offset-2', 'ring-indigo-400', 'shadow-inner');
+
+            // Renderizar la vista correspondiente
+            switch (view) {
+                case 'chat':
+                    renderChat();
+                    break;
+                case 'info_ethics': // NUEVA VISTA
+                    renderInfoEthics();
+                    break;
+                case 'resources':
+                    renderResources();
+                    break;
+                case 'games':
+                    renderGames();
+                    break;
+                case 'simple_games': // NUEVA VISTA 123
+                    renderSimpleGames();
+                    break;
+                case 'gemini': 
+                    renderGemini();
+                    break;
+                case 'achievements':
+                    renderAchievements();
+                    break;
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                default:
+                    contentContainer.innerHTML = '<div class="text-center p-10"><h3 class="text-xl text-gray-500">Vista no encontrada.</h3></div>';
+                    break;
+            }
+        };
+
+        window.updateRoleDisplay = function() {
+            const roleDisplay = document.getElementById('user-role-display');
+            const dashboardBtn = document.getElementById('dashboard-btn');
+
+            if (currentUserRole === 'parent') {
+                roleDisplay.textContent = '🧑‍🏫 Adulto';
+                roleDisplay.classList.remove('bg-pink-400');
+                roleDisplay.classList.add('bg-red-500');
+                dashboardBtn.style.display = 'flex';
+            } else {
+                roleDisplay.textContent = '🧒 Niño';
+                roleDisplay.classList.remove('bg-red-500');
+                roleDisplay.classList.add('bg-pink-400');
+                dashboardBtn.style.display = 'none';
+            }
+        };
+
+        window.showAuthModal = function() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+        };
+
+        window.hideAuthModal = function() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('parent-pin').value = '';
+            document.getElementById('pin-error').classList.add('hidden');
+        };
+
+        window.switchToChildMode = async function() {
+            currentUserRole = 'child';
+            settings.role = 'child';
+            await saveSettings();
+            updateRoleDisplay();
+            setView('chat'); // Redirigir al chat
+        };
+
+        window.attemptParentMode = async function() {
+            const pinInput = document.getElementById('parent-pin');
+            const pinError = document.getElementById('pin-error');
+            
+            if (pinInput.value === PARENT_PIN) {
+                pinError.classList.add('hidden');
+                currentUserRole = 'parent';
+                settings.role = 'parent';
+                await saveSettings();
+                updateRoleDisplay();
+                hideAuthModal();
+                setView('dashboard'); // Redirigir al panel
+            } else {
+                pinError.classList.remove('hidden');
+                alertMessage("PIN incorrecto.", 'error');
+            }
+        };
+
+        // Función de Notificación Personalizada
+        window.alertMessage = function(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const id = 'alert-' + Date.now();
+            let colorClass = 'bg-blue-500';
+            let icon = 'ℹ️';
+
+            switch (type) {
+                case 'success':
+                    colorClass = 'bg-green-500';
+                    icon = '✅';
+                    break;
+                case 'error':
+                    colorClass = 'bg-red-500';
+                    icon = '🚨';
+                    break;
+                case 'warning':
+                    colorClass = 'bg-yellow-500';
+                    icon = '⚠️';
+                    break;
+            }
+
+            const alertHtml = `
+                <div id="${id}" class="p-4 ${colorClass} text-white rounded-lg shadow-xl flex items-center space-x-3 transform transition-all duration-300 ease-out animate-slide-in-right w-64">
+                    <span class="text-xl">${icon}</span>
+                    <p class="text-sm font-semibold flex-grow">${message}</p>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('afterbegin', alertHtml);
+
+            setTimeout(() => {
+                const el = document.getElementById(id);
+                if (el) {
+                    // Usar opacidad y translate para la animación de salida
+                    el.classList.remove('animate-slide-in-right');
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateX(100%)';
+                    el.style.transition = 'all 0.5s ease-in';
+                    el.addEventListener('transitionend', () => el.remove());
+                }
+            }, 4000);
+        };
+        
+        // --- Funciones de Renderizado de Vistas ---
+        
+        function formatUsageTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            let parts = [];
+            if (h > 0) parts.push(h + 'h');
+            if (m > 0 || (h > 0 && s > 0)) parts.push(m + 'm');
+            parts.push(s + 's');
+            return parts.join(' ');
+        }
+
+        function renderChat() {
+            const contentContainer = document.getElementById('content-container');
+            contentContainer.innerHTML = `
+                <div class="flex flex-col h-full">
+                    <h2 class="text-2xl font-extrabold text-indigo-700 mb-4 border-b pb-2 flex items-center">
+                        <div id="unxiri-mascot-container" class="unxiri-mascot mr-3" onclick="alertMessage('Soy Uñxiri, tu guardián IA, ¡pregunta lo que quieras!', 'info')">
+                            <!-- SVG de Uñxiri (Zorro Amistoso con Escudo) -->
+                            <svg id="unxiri-mascot-svg" class="w-12 h-12" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <filter id="shadow">
+                                        <feDropShadow dx="2" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/>
+                                    </filter>
+                                </defs>
+                                <!-- Cuerpo y Orejas del Zorro (Naranja) -->
+                                <path d="M50,10 C65,10 75,30 70,50 C70,75 50,85 50,85 C50,85 30,75 30,50 C25,30 35,10 50,10 Z" fill="#ff7f50" filter="url(#shadow)"/>
+                                <!-- Cara (Blanco) -->
+                                <path d="M50,30 C55,35 60,45 60,55 C60,65 50,70 50,70 C50,70 40,65 40,55 C40,45 45,35 50,30 Z" fill="#ffffff"/>
+                                <!-- Orejas Internas -->
+                                <path d="M35,20 L45,30 L35,35 Z" fill="#fffaf0"/>
+                                <path d="M65,20 L55,30 L65,35 Z" fill="#fffaf0"/>
+                                <!-- Escudo (Protección IA) -->
+                                <circle cx="50" cy="50" r="15" fill="#4caf50" stroke="#ffffff" stroke-width="3"/>
+                                <path d="M50,40 L45,60 L55,60 Z" fill="#ffffff"/> <!-- Símbolo de seguridad (triángulo) -->
+                                <!-- Ojos y Nariz -->
+                                <circle cx="43" cy="40" r="2" fill="#333"/>
+                                <circle cx="57" cy="40" r="2" fill="#333"/>
+                                <circle cx="50" cy="50" r="1" fill="#333"/>
+                            </svg>
+                        </div>
+                        Chat con Uñxiri (Edad: ${settings.filters.age} años)
+                    </h2>
+                    <!-- Contenedor de Mensajes -->
+                    <div id="chat-messages" class="flex-grow overflow-y-auto p-4 space-y-4 bg-gray-50 rounded-xl shadow-inner mb-4 max-h-[70vh]">
+                        ${chatMessages.length === 0 ? '<p class="text-center text-gray-400 mt-10">¡Hola! Soy U;xiri y estaré contigo. ¿Qué quieres aprender hoy? 🌟</p>' : ''}
+                    </div>
+                    
+                    <!-- Área de Entrada de Chat -->
+                    <div class="flex items-center space-x-2 p-2 bg-white border-t rounded-b-xl">
+                        <input type="text" id="chat-input" placeholder="Pregúntale a Uñxiri..." 
+                            class="flex-grow p-3 border-2 border-indigo-300 rounded-full focus:ring-indigo-500 focus:border-indigo-500 text-lg"
+                            onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <button onclick="sendMessage()" id="send-btn" class="btn-child bg-indigo-500 hover:bg-indigo-600 p-3 flex-shrink-0">
+                            <span class="text-xl">🚀</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Lógica para que responda el saludo inicial (como se solicitó)
+            if (chatMessages.length === 0) {
+                setTimeout(() => {
+                    const initialGreeting = "¡Hola! Soy U;xiri y estaré contigo. ¿Qué quieres aprender hoy? 🌟";
+                    // Guardar el mensaje inicial de Uñxiri
+                    saveMessage('gemma', { text: initialGreeting }, 'text');
+                }, 1000); 
+            }
+            // FIN de Lógica de Saludo
+
+            const messagesContainer = document.getElementById('chat-messages');
+            if (!messagesContainer) return;
+            
+            messagesContainer.innerHTML = chatMessages.map(msg => {
+                const isUser = msg.sender === 'user';
+                const alignment = isUser ? 'justify-end' : 'justify-start';
+                const bubbleClass = isUser ? 'chat-bubble-user' : 'chat-bubble-unxiri';
+                
+                // Intentar parsear el contenido, si falla, usar el contenido crudo
+                let content;
+                try {
+                    content = JSON.parse(msg.content);
+                } catch {
+                    content = { text: msg.content };
+                }
+
+                const mediaType = msg.mediaType || 'text';
+                
+                let contentHtml = '';
+                
+                if (mediaType === 'image' && content.url) {
+                    contentHtml = `<p class="font-semibold mb-2 text-sm text-gray-700">¡Mira qué dibujo! 🤩</p>
+                                    <img src="${content.url}" alt="${content.prompt}" class="rounded-xl shadow-lg mt-1 max-w-full h-auto">`;
+                } else if (mediaType === 'audio' && content.url) {
+                    contentHtml = `<p class="font-semibold mb-2 text-sm text-gray-700">¡Escucha esta historia! 🎧</p>
+                                    <p class="mb-2 text-xs italic">${content.text}</p>
+                                    <audio controls src="${content.url}" class="w-full"></audio>`;
+                } else if (mediaType === 'video' && content.text) {
+                    contentHtml = `<p class="font-bold mb-2 text-md text-purple-800">🎬 Guion para Mini-Video: ${content.prompt}</p>
+                                    <div class="bg-purple-100 p-3 rounded-lg text-sm text-gray-800 whitespace-pre-wrap">${content.text}</div>`;
+                } else {
+                    contentHtml = `<p>${content.text || content}</p>`;
+                }
+
+                return `
+                    <div class="flex ${alignment}">
+                        <div class="${bubbleClass} max-w-xs md:max-w-md p-4 text-gray-800">
+                            ${contentHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Añadir indicador de carga de Uñxiri
+            if (loadingState) {
+                messagesContainer.insertAdjacentHTML('beforeend', `
+                    <div class="flex justify-start">
+                        <div class="chat-bubble-unxiri max-w-xs md:max-w-md p-4 text-gray-800 animate-pulse">
+                            <p>Uñxiri está pensando... 🤔</p>
+                        </div>
+                    </div>
+                `);
+            }
+
+            // Manejar el scroll
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // Restaurar la clase de pensamiento de la mascota si es necesario
+            const mascotSvg = document.getElementById('unxiri-mascot-svg');
+            if (mascotSvg) {
+                if (loadingState) {
+                    mascotSvg.classList.add('thinking');
+                } else {
+                    mascotSvg.classList.remove('thinking');
+                }
+            }
+        }
+        
+        // NUEVA VISTA: Descubre y Ética
+        function renderInfoEthics() {
+            const contentContainer = document.getElementById('content-container');
+            contentContainer.innerHTML = `
+                <h2 class="text-3xl font-extrabold text-yellow-700 mb-6">💡 Descubre, Dibuja y Ética</h2>
+                <p class="text-gray-600 mb-8">Uñxiri tiene información sobre cómo usar la IA de forma inteligente y segura. ¡Pídele un dibujo si quieres!</p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Tarjeta de Ética -->
+                    <div class="bg-yellow-100 p-6 rounded-xl shadow-lg border-b-4 border-yellow-500">
+                        <h3 class="text-2xl font-bold text-yellow-700 mb-3">Las Reglas de Oro de Uñxiri 🛡️</h3>
+                        <p class="text-gray-700 mb-4">Aprende por qué Uñxiri solo te ayuda con cosas seguras y divertidas. ¡Es nuestra promesa!</p>
+                        <button onclick="window.sendMessageFromResource('Explícame de forma sencilla las reglas de ética y seguridad de Amuyu IA para un niño de mi edad.')" class="w-full btn-child bg-red-500 hover:bg-red-600">
+                            Aprender sobre ÉTICA
+                        </button>
+                    </div>
+                    
+                    <!-- Tarjeta de Información General -->
+                    <div class="bg-indigo-100 p-6 rounded-xl shadow-lg border-b-4 border-indigo-500">
+                        <h3 class="text-2xl font-bold text-indigo-700 mb-3">Pide Información Curiosa 🔍</h3>
+                        <p class="text-gray-700 mb-4">¿Sabías que las abejas hacen un baile para hablar? ¡Pregúntale a Uñxiri!</p>
+                        <button onclick="window.sendMessageFromResource('Dame 3 datos curiosos sobre los dinosaurios.')" class="w-full btn-child bg-indigo-500 hover:bg-indigo-600">
+                            Probar Pregunta
+                        </button>
+                    </div>
+
+                    <!-- Tarjeta de Dibujo Rápido -->
+                    <div class="bg-green-100 p-6 rounded-xl shadow-lg border-b-4 border-green-500">
+                        <h3 class="text-2xl font-bold text-green-700 mb-3">¡Pinta tu Mundo! 🖼️</h3>
+                        <p class="text-gray-700 mb-4">Pídele a Uñxiri que te dibuje tu animal favorito o un lugar de fantasía.</p>
+                        <button onclick="window.sendMessageFromResource('Dibuja un unicornio que brilla con muchos colores y está volando sobre un arcoíris.')" class="w-full btn-child bg-green-500 hover:bg-green-600">
+                            Pedir un Dibujo
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResources() {
+            const contentContainer = document.getElementById('content-container');
+            contentContainer.innerHTML = `
+                <h2 class="text-3xl font-extrabold text-blue-700 mb-6">📚 Cuentos y Retos de Aprendizaje</h2>
+                <p class="text-gray-600 mb-8">Aquí puedes encontrar ideas divertidas o pedirle a Uñxiri que te genere algo nuevo en el chat.</p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Tarjeta de Cuentos -->
+                    <div class="bg-green-100 p-6 rounded-xl shadow-lg border-b-4 border-green-500">
+                        <h3 class="text-2xl font-bold text-green-700 mb-3">Historias Mágicas 🧙‍♂️</h3>
+                        <p class="text-gray-700 mb-4">Pídele a Uñxiri que te cuente un cuento en audio. ¡Es como magia!</p>
+                        <button onclick="window.sendMessageFromResource('Cuéntame una historia de un conejo que viajó a la luna.')" class="w-full btn-child bg-green-500 hover:bg-green-600">
+                            Probar Audio Cuento 🔊
+                        </button>
+                    </div>
+                    
+                    <!-- Tarjeta de Dibujos -->
+                    <div class="bg-yellow-100 p-6 rounded-xl shadow-lg border-b-4 border-yellow-500">
+                        <h3 class="text-2xl font-bold text-yellow-700 mb-3">Arte de la IA 🎨</h3>
+                        <p class="text-gray-700 mb-4">Pídele a Uñxiri que dibuje cualquier cosa que imagines de forma segura.</p>
+                        <button onclick="window.sendMessageFromResource('Dibuja un robot amistoso que come arcoíris.')" class="w-full btn-child bg-yellow-500 hover:bg-yellow-600">
+                            Probar Dibujo 🖼️
+                        </button>
+                    </div>
+
+                    <!-- Tarjeta de Desafío -->
+                    <div class="bg-red-100 p-6 rounded-xl shadow-lg border-b-4 border-red-500">
+                        <h3 class="text-2xl font-bold text-red-700 mb-3">Reto de Matemáticas 🔢</h3>
+                        <p class="text-gray-700 mb-4">¿Te atreves con un problema? Uñxiri te ayudará a resolverlo.</p>
+                        <button onclick="window.sendMessageFromResource('Si tengo 5 manzanas y me como 2, ¿cuántas quedan? Explica el concepto.')" class="w-full btn-child bg-red-500 hover:bg-red-600">
+                            Probar Reto ➕
+                        </button>
+                    </div>
+                    
+                </div>
+            `;
+        }
+        
+        function renderGames() {
+            const contentContainer = document.getElementById('content-container');
+            contentContainer.innerHTML = `
+                <h2 class="text-3xl font-extrabold text-pink-700 mb-6">🕹️ Zona de Juegos (con Chatbot)</h2>
+                <p class="text-gray-600 mb-8">Estos juegos usan el chat de Uñxiri para guiar la partida y aprender mientras juegas.</p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Juego 1: Adivina el Número (Simple) -->
+                    <div class="bg-pink-100 p-6 rounded-xl shadow-lg border-b-4 border-pink-500">
+                        <h3 class="text-2xl font-bold text-pink-700 mb-3">Adivina el Número 🎲</h3>
+                        <p class="text-gray-700 mb-4">Uñxiri pensará un número. ¡Usa tus preguntas para adivinarlo!</p>
+                        <button onclick="window.sendMessageFromResource('Quiero jugar Adivina el Número con Uñxiri. Piensa un número del 1 al 10.')" class="w-full btn-child bg-pink-500 hover:bg-pink-600">
+                            Empezar Juego
+                        </button>
+                    </div>
+                    
+                    <!-- Juego 2: Trivia Educativa -->
+                    <div class="bg-fuchsia-100 p-6 rounded-xl shadow-lg border-b-4 border-fuchsia-500">
+                        <h3 class="text-2xl font-bold text-fuchsia-700 mb-3">Trivia de Ciencias 🔬</h3>
+                        <p class="text-gray-700 mb-4">Pon a prueba tus conocimientos con preguntas de la escuela.</p>
+                        <button onclick="window.sendMessageFromResource('Dame una pregunta de trivia de ciencias divertida para mi edad.')" class="w-full btn-child bg-fuchsia-500 hover:bg-fuchsia-600">
+                            Probar Trivia
+                        </button>
+                    </div>
+
+                    <!-- Juego 3: Crea una Historia -->
+                    <div class="bg-purple-100 p-6 rounded-xl shadow-lg border-b-4 border-purple-500">
+                        <h3 class="text-2xl font-bold text-purple-700 mb-3">Cadena de Cuentos 📖</h3>
+                        <p class="text-gray-700 mb-4">Tú empiezas una frase, Uñxiri continúa. ¡Crearán una historia juntos!</p>
+                        <button onclick="window.sendMessageFromResource('Empecemos una cadena de cuentos. Había una vez un perro astronauta que...') " class="w-full btn-child bg-purple-500 hover:bg-purple-600">
+                            Contar Juntos
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // NUEVA VISTA: 123 (Juegos simples sin Chatbot)
+        let mathGame = {
+            num1: 0,
+            num2: 0,
+            operation: '+',
+            score: 0,
+            questionCount: 0,
+        };
+
+        window.startMathGame = function() {
+            mathGame.score = 0;
+            mathGame.questionCount = 0;
+            updateMathGameUI();
+        }
+
+        window.generateNewQuestion = function() {
+            const max = settings.filters.age * 2; // Dificultad basada en la edad
+            mathGame.num1 = Math.floor(Math.random() * max) + 1;
+            mathGame.num2 = Math.floor(Math.random() * max) + 1;
+            
+            // Elegir operación (solo suma para la edad más baja)
+            mathGame.operation = '+'; 
+            if (settings.filters.age >= 8) {
+                // Agregar resta y multiplicación para niños mayores
+                const operations = ['+', '-', '*'];
+                mathGame.operation = operations[Math.floor(Math.random() * operations.length)];
+            }
+
+            // Asegurar que la resta no dé negativo
+            if (mathGame.operation === '-' && mathGame.num1 < mathGame.num2) {
+                [mathGame.num1, mathGame.num2] = [mathGame.num2, mathGame.num1];
+            }
+        }
+
+        window.checkMathAnswer = function() {
+            const answerInput = document.getElementById('math-answer');
+            const feedback = document.getElementById('math-feedback');
+            const userAnswer = parseInt(answerInput.value, 10);
+            
+            if (isNaN(userAnswer)) {
+                feedback.textContent = '¡Escribe un número!';
+                feedback.className = 'text-red-500 font-bold';
+                return;
+            }
+
+            let correctAnswer;
+            switch (mathGame.operation) {
+                case '+': correctAnswer = mathGame.num1 + mathGame.num2; break;
+                case '-': correctAnswer = mathGame.num1 - mathGame.num2; break;
+                case '*': correctAnswer = mathGame.num1 * mathGame.num2; break;
+            }
+
+            if (userAnswer === correctAnswer) {
+                mathGame.score++;
+                feedback.textContent = '¡Correcto! 🥳';
+                feedback.className = 'text-green-600 font-bold';
+            } else {
+                feedback.textContent = `¡Incorrecto! La respuesta era ${correctAnswer} 😔`;
+                feedback.className = 'text-red-600 font-bold';
+            }
+
+            mathGame.questionCount++;
+            answerInput.value = '';
+            
+            if (mathGame.questionCount >= 10) {
+                feedback.textContent = `¡Fin del juego! 🎉 Tu puntuación final es ${mathGame.score} de 10.`;
+                feedback.className = 'text-indigo-700 text-xl font-extrabold mt-4';
+                document.getElementById('math-game-area').classList.add('hidden');
+                document.getElementById('math-game-restart').classList.remove('hidden');
+            } else {
+                window.generateNewQuestion();
+                window.updateMathGameUI();
+            }
+        }
+
+        window.updateMathGameUI = function() {
+            window.generateNewQuestion();
+            const gameArea = document.getElementById('math-game-area');
+            if (gameArea) {
+                gameArea.innerHTML = `
+                    <p class="text-3xl font-extrabold text-gray-700 mb-6">Pregunta ${mathGame.questionCount + 1} de 10</p>
+                    <div class="bg-orange-200 p-8 rounded-2xl shadow-inner mb-6">
+                        <p class="text-5xl font-bold text-orange-800 text-center">
+                            ${mathGame.num1} ${mathGame.operation} ${mathGame.num2} = ?
+                        </p>
+                    </div>
+                    <div class="flex flex-col space-y-4">
+                        <input type="number" id="math-answer" placeholder="Tu respuesta aquí" 
+                            class="p-4 border-4 border-orange-400 rounded-xl text-center text-2xl font-bold focus:ring-orange-500 focus:border-orange-500"
+                            onkeypress="if(event.key === 'Enter') checkMathAnswer()">
+                        <button onclick="checkMathAnswer()" class="w-full btn-child bg-orange-500 hover:bg-orange-600 text-xl p-4">
+                            Comprobar
+                        </button>
+                    </div>
+                    <p id="math-feedback" class="text-center mt-4 text-lg font-medium"></p>
+                `;
+                document.getElementById('math-score').textContent = `Puntuación: ${mathGame.score}`;
+            }
+        }
+        
+        function renderSimpleGames() {
+            const contentContainer = document.getElementById('content-container');
+            contentContainer.innerHTML = `
+                <h2 class="text-3xl font-extrabold text-orange-700 mb-6">🔢 123 - Zona de Juegos Simples</h2>
+                <p class="text-gray-600 mb-8">¡Juegos que funcionan al instante! No necesitas escribir en el chat. ¡A practicar!</p>
+
+                <div class="bg-white p-6 rounded-xl shadow-2xl border-t-8 border-orange-400 max-w-lg mx-auto">
+                    <h3 class="text-2xl font-bold text-orange-700 mb-4 text-center">Juego Matemático Rápido</h3>
+                    <p id="math-score" class="text-center text-xl font-semibold text-gray-600 mb-4">Puntuación: 0</p>
+                    
+                    <div id="math-game-area">
+                        <!-- El juego se renderiza aquí -->
+                    </div>
+                    
+                    <div id="math-game-restart" class="text-center hidden">
+                        <button onclick="startMathGame()" class="btn-child bg-green-500 hover:bg-green-600 p-4 mt-6 text-xl">
+                            Volver a Empezar
+                        </button>
+                    </div>
+                </div>
+            `;
+            // Iniciar el juego al cargar la vista
+            window.startMathGame();
+        }
+
+        function renderGemini() {
+            const contentContainer = document.getElementById('content-container');
+            contentContainer.innerHTML = `
+                <h2 class="text-3xl font-extrabold text-teal-700 mb-6">🧠 Zona de Exploración Gemini</h2>
+                <p class="text-gray-600 mb-8">Esta es la zona de los **súper exploradores**. Aquí puedes pedir a Uñxiri que te explique temas más complejos o que te ayude con tareas creativas.</p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Tarjeta 1: Preguntas Complejas -->
+                    <div class="bg-teal-100 p-6 rounded-xl shadow-lg border-b-4 border-teal-500">
+                        <h3 class="text-2xl font-bold text-teal-700 mb-3">Descubre el Mundo 🌍</h3>
+                        <p class="text-gray-700 mb-4">Pide explicaciones sobre el espacio, la historia o la tecnología. ¡Uñxiri lo simplificará para ti!</p>
+                        <button onclick="window.sendMessageFromResource('¿Qué es un agujero negro? Explícalo como si fuera un remolino de chocolate.')" class="w-full btn-child bg-teal-500 hover:bg-teal-600">
+                            Explorar Ciencias
+                        </button>
+                    </div>
+                    
+                    <!-- Tarjeta 2: Tareas Creativas -->
+                    <div class="bg-blue-100 p-6 rounded-xl shadow-lg border-b-4 border-blue-500">
+                        <h3 class="text-2xl font-bold text-blue-700 mb-3">Crea y Escribe ✍️</h3>
+                        <p class="text-gray-700 mb-4">Pide ayuda para escribir un poema, un diálogo o una canción sobre tu animal favorito.</p>
+                        <button onclick="window.sendMessageFromResource('Escribe un poema corto sobre un búho que no puede dormir.')" class="w-full btn-child bg-blue-500 hover:bg-blue-600">
+                            Desafío Creativo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded-lg">
+                    <p class="font-bold">¡Recuerda!</p>
+                    <p class="text-sm">Aunque uses el modo de exploración, Uñxiri siempre te protegerá. Las normas de seguridad y los filtros de contenido siguen activos. 😊</p>
+                </div>
+            `;
+        }
+        
+        // Helper para enviar un mensaje desde la vista de recursos
+        window.sendMessageFromResource = function(prompt) {
+            setView('chat');
+            // Asegurarse de que el chat-input esté disponible para simular la escritura
+            setTimeout(() => {
+                const input = document.getElementById('chat-input');
+                if (input) {
+                    input.value = prompt;
+                    sendMessage();
+                }
+            }, 100);
+        };
+
+        function renderAchievements() {
+            const contentContainer = document.getElementById('content-container');
+            const achievementListHtml = achievements.map(a => `
+                <div class="p-4 rounded-xl shadow-lg flex items-center space-x-4 transition duration-300 ${a.achieved ? 'achievement-card' : 'bg-gray-200 border-2 border-dashed border-gray-400 opacity-70'}">
+                    <span class="text-4xl">${a.icon}</span>
+                    <div>
+                        <h3 class="text-xl font-bold ${a.achieved ? 'text-white' : 'text-gray-700'}">${a.name}</h3>
+                        <p class="text-sm ${a.achieved ? 'text-yellow-100' : 'text-gray-500'}">${a.description}</p>
+                    </div>
+                    <span class="ml-auto text-4xl ${a.achieved ? 'text-white' : 'text-gray-500'}">${a.achieved ? '✅' : '🔒'}</span>
+                </div>
+            `).join('');
+
+            contentContainer.innerHTML = `
+                <h2 class="text-3xl font-extrabold text-green-700 mb-6">🏆 Tus Logros y Recompensas</h2>
+                <p class="text-gray-600 mb-8">¡Sigue explorando con Uñxiri para desbloquear más insignias!</p>
+                <div class="grid md:grid-cols-2 gap-6">
+                    ${achievementListHtml}
+                </div>
+            `;
+        }
+        
+        function renderDashboard() {
+            const contentContainer = document.getElementById('content-container');
+            
+            const dailyUsageMinutes = Math.floor(settings.parentalControls.dailyUsageSeconds / 60);
+            
+            contentContainer.innerHTML = `
+                <h2 class="text-3xl font-extrabold text-red-700 mb-6 border-b pb-2">🧑‍🏫 Panel de Control Parental</h2>
+                <p class="text-gray-600 mb-8">Administra la configuración de seguridad y revisa la actividad de tus hijos. (PIN: ${PARENT_PIN})</p>
+
+                <!-- Resumen de Uso -->
+                <div class="bg-red-50 p-6 rounded-xl shadow-inner mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-3 bg-white rounded-lg shadow">
+                        <p class="text-sm text-gray-500">Uso Hoy</p>
+                        <p class="text-2xl font-bold text-red-600">${formatUsageTime(settings.parentalControls.dailyUsageSeconds)}</p>
+                    </div>
+                    <div class="p-3 bg-white rounded-lg shadow">
+                        <p class="text-sm text-gray-500">Límite Diario</p>
+                        <p class="text-2xl font-bold text-red-600">${settings.parentalControls.timeLimitMinutes} minutos</p>
+                    </div>
+                    <div class="p-3 bg-white rounded-lg shadow">
+                        <p class="text-sm text-gray-500">Edad de Filtro</p>
+                        <p class="text-2xl font-bold text-red-600">${settings.filters.age} años</p>
+                    </div>
+                </div>
+                
+                <!-- Controles de Configuración -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    
+                    <!-- Control de Edad y Tiempo -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-red-400">
+                        <h3 class="text-xl font-bold text-red-700 mb-4">Ajustes de IA y Límites</h3>
+                        
+                        <label for="filter-age" class="block text-gray-700 font-semibold mb-2">Edad del Niño (Filtro de Contenido):</label>
+                        <input type="number" id="filter-age" min="4" max="15" value="${settings.filters.age}" class="w-full p-2 border rounded-lg mb-4 text-center text-lg">
+                        
+                        <label for="time-limit" class="block text-gray-700 font-semibold mb-2">Límite de Uso Diario (minutos):</label>
+                        <input type="number" id="time-limit" min="15" max="180" value="${settings.parentalControls.timeLimitMinutes}" class="w-full p-2 border rounded-lg mb-4 text-center text-lg">
+                        
+                        <button onclick="saveDashboardSettings()" class="w-full btn-child bg-red-500 hover:bg-red-600 mt-4">
+                            Guardar Ajustes
+                        </button>
+                    </div>
+
+                    <!-- Control de Bloqueo de Secciones -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-red-400">
+                        <h3 class="text-xl font-bold text-red-700 mb-4">Bloqueo de Secciones (Máxima Seguridad)</h3>
+                        
+                        <!-- Controles existentes -->
+                        <div class="flex items-center justify-between p-3 border-b">
+                            <span class="text-gray-700 font-medium">Bloquear Cuentos y Retos (Recursos)</span>
+                            <input type="checkbox" id="block-resources" onchange="updateSectionBlock('resources', this.checked)" ${settings.parentalControls.sectionsBlocked.resources ? 'checked' : ''} class="w-5 h-5 text-red-600 rounded">
+                        </div>
+                        <div class="flex items-center justify-between p-3 border-b">
+                            <span class="text-gray-700 font-medium">Bloquear Zona de Juegos (con Chatbot)</span>
+                            <input type="checkbox" id="block-games" onchange="updateSectionBlock('games', this.checked)" ${settings.parentalControls.sectionsBlocked.games ? 'checked' : ''} class="w-5 h-5 text-red-600 rounded">
+                        </div>
+                        <div class="flex items-center justify-between p-3 border-b">
+                            <span class="text-gray-700 font-medium">Bloquear Descubre y Ética</span>
+                            <input type="checkbox" id="block-info_ethics" onchange="updateSectionBlock('info_ethics', this.checked)" ${settings.parentalControls.sectionsBlocked.info_ethics ? 'checked' : ''} class="w-5 h-5 text-red-600 rounded">
+                        </div>
+                         <div class="flex items-center justify-between p-3 border-b">
+                            <span class="text-gray-700 font-medium">Bloquear 123 (Juegos Simples)</span>
+                            <input type="checkbox" id="block-simple_games" onchange="updateSectionBlock('simple_games', this.checked)" ${settings.parentalControls.sectionsBlocked.simple_games ? 'checked' : ''} class="w-5 h-5 text-red-600 rounded">
+                        </div>
+                        <div class="flex items-center justify-between p-3">
+                            <span class="text-gray-700 font-medium">Bloquear Logros y Recompensas</span>
+                            <input type="checkbox" id="block-achievements" onchange="updateSectionBlock('achievements', this.checked)" ${settings.parentalControls.sectionsBlocked.achievements ? 'checked' : ''} class="w-5 h-5 text-red-600 rounded">
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Historial de Chat (Últimos 10) -->
+                <h3 class="text-2xl font-extrabold text-red-700 mb-4 border-b pb-2 mt-8">🔍 Historial de Interacciones (Trazabilidad)</h3>
+                <div id="chat-history-list" class="space-y-3 max-h-96 overflow-y-auto bg-gray-50 p-4 rounded-xl">
+                    ${renderChatHistory()}
+                </div>
+            `;
+        }
+
+        function renderChatHistory() {
+            // Filtrar solo los mensajes del usuario actual y tomar los últimos 10
+            const userChat = chatMessages
+                .filter(msg => msg.userId === userId)
+                .sort((a, b) => b.timestamp - a.timestamp) // ordenar de más nuevo a más viejo
+                .slice(0, 10);
+            
+            if (userChat.length === 0) {
+                return '<p class="text-center text-gray-400 p-4">No hay historial de chat disponible para este usuario.</p>';
+            }
+            
+            return userChat.map(msg => {
+                const isUser = msg.sender === 'user';
+                const icon = isUser ? '💬' : '🦊';
+                const color = isUser ? 'bg-orange-100' : 'bg-green-100';
+                
+                let content;
+                try {
+                    content = JSON.parse(msg.content);
+                } catch {
+                    content = { text: msg.content };
+                }
+
+                const textContent = content.text || (isUser ? content.url || JSON.stringify(content) : 'Respuesta multimedia o error.');
+                const date = new Date(msg.timestamp).toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+                
+                return `
+                    <div class="flex items-start p-3 ${color} rounded-lg shadow-sm text-sm">
+                        <span class="mr-2">${icon}</span>
+                        <div class="flex-grow">
+                            <p class="font-bold">${isUser ? 'Tú' : 'Uñxiri'}:</p>
+                            <p class="text-gray-700 break-words">${textContent.length > 100 ? textContent.substring(0, 100) + '...' : textContent}</p>
+                        </div>
+                        <span class="text-xs text-gray-500 ml-4">${date}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        window.saveDashboardSettings = async function() {
+            const ageInput = document.getElementById('filter-age');
+            const timeInput = document.getElementById('time-limit');
+
+            settings.filters.age = parseInt(ageInput.value, 10);
+            settings.parentalControls.timeLimitMinutes = parseInt(timeInput.value, 10);
+            
+            await saveSettings();
+            alertMessage("¡Ajustes parentales guardados con éxito!", 'success');
+            renderDashboard(); // Volver a renderizar para actualizar el resumen
+        };
+
+        window.updateSectionBlock = async function(section, isBlocked) {
+            settings.parentalControls.sectionsBlocked[section] = isBlocked;
+            await saveSettings();
+            alertMessage(`Bloqueo de '${section}' ${isBlocked ? 'activado' : 'desactivado'}.`, 'info');
+        };
+
+        // Añadir estilos para la animación de la notificación
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            .animate-slide-in-right {
+                animation: slideInRight 0.3s ease-out forwards;
+            }
+        `;
+        document.head.appendChild(style);
+    
+    </script>
+
+</body>
+</html>
